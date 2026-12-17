@@ -1,0 +1,9 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+
+[theme]
+# blue accent: red is reserved for the FAILED status
+primaryColor = "#257de0"

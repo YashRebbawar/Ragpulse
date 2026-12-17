@@ -1,0 +1,27 @@
+# Pinned versions of the direct dependencies (tested together). Ranges live in pyproject.toml.
+# Runtime
+fastmcp==4.2.10
+fastapi==0.168.1
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+qdrant-client==1.20.1
+SQLAlchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.10
+pypdf==7.4.0
+python-docx==1.2.0
+python-multipart==0.0.36
+numpy==2.5.5
+openai==3.72.0
+opentelemetry-api==1.46.2
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-http==1.46.2
+langfuse==5.3.0
+streamlit==1.68.0
+plotly==7.2.0
+pandas==3.1.2
+httpx==0.29.0
+# Evaluation (RAGAS primary, DeepEval optional adapter)
+ragas==0.4.4
+deepeval==4.3.7

@@ -147,6 +147,30 @@ def named_entities(question: str) -> set[str]:
     return entities
 
 
+_ACRONYM = re.compile(r"\b[A-Z]{2,6}s?\b")
+_CAPITALISED_RUN = re.compile(r"(?:\b[A-Z][a-z]+\b[ -]+){1,5}\b[A-Z][a-z]+\b")
+
+
+def expanded_acronyms(texts: list[str]) -> set[str]:
+    """Stemmed acronyms spelled out in the texts, e.g. "Service Level Agreement" -> "sla".
+
+    Lets the evidence check accept "SLA" when the sources only use the expanded form.
+    """
+    found: set[str] = set()
+    for text in texts:
+        for match in _CAPITALISED_RUN.finditer(text):
+            words = re.split(r"[ -]+", match.group(0).strip())
+            # every contiguous run of >=2 words, so "Helios Service Level Agreement" also yields "SLA"
+            for i in range(len(words)):
+                for j in range(i + 2, len(words) + 1):
+                    found.update(content_tokens("".join(w[0] for w in words[i:j])))
+    return found
+
+
+def question_acronyms(question: str) -> set[str]:
+    return {t for m in _ACRONYM.finditer(question) for t in content_tokens(m.group(0).rstrip("s"))}
+
+
 class ExtractiveGenerator(Generator):
     """Greedy, IDF-weighted extractive answering.
 
@@ -183,7 +207,11 @@ class ExtractiveGenerator(Generator):
                     sentences.append((src.number, pos, sentence.strip(), tokens))
 
         source_tokens = set().union(*(s[3] for s in sentences)) if sentences else set()
-        missing_entities = sorted(named_entities(question) - source_tokens)
+        missing = named_entities(question) - source_tokens
+        acronyms = missing & question_acronyms(question)
+        if acronyms:
+            missing -= acronyms & expanded_acronyms([src.text for src in sources])
+        missing_entities = sorted(missing)
         if missing_entities:
             return GenerationResult(
                 answer=INSUFFICIENT_EVIDENCE_MESSAGE,

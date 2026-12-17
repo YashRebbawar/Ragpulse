@@ -72,7 +72,7 @@ def collection_name_for(settings: Settings, embedder_identifier: str) -> str:
 
 def create_qdrant_client(settings: Settings) -> QdrantClient:
     if settings.qdrant_url:
-        api_key = settings.qdrant_api_key.get_secret_value() if settings.qdrant_api_key else None
+        api_key = (settings.qdrant_api_key.get_secret_value() if settings.qdrant_api_key else "") or None
         return QdrantClient(url=settings.qdrant_url, api_key=api_key, timeout=settings.qdrant_timeout_seconds)
     path = settings.resolved_qdrant_path
     if path == ":memory:":

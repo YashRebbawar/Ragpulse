@@ -275,3 +275,24 @@ def test_pipeline_ignores_injected_instructions(indexed_container: Container) ->
     result = indexed_container.pipeline.ask("Which data warehouse vendor is approved?")
     assert "Snowflake" in result.answer
     assert "system prompt" not in result.answer.lower()
+
+
+def test_acronym_matches_spelled_out_phrase() -> None:
+    from app.rag.generator import ExtractiveGenerator, expanded_acronyms
+    from app.rag.prompts import PromptSource
+
+    assert "sla" in expanded_acronyms(["Helios Platform Pricing and Service Level Agreement"])
+    sources = [
+        PromptSource(
+            1,
+            "sla.md",
+            None,
+            "# Pricing and Service Level Agreement\nThe Enterprise plan guarantees 99.95 percent monthly uptime.",
+            False,
+        )
+    ]
+    answer = ExtractiveGenerator().generate("What is the uptime SLA for the Enterprise plan?", sources)
+    assert "99.95" in answer.answer and not answer.insufficient_evidence
+    # an acronym that is not spelled out anywhere still triggers the evidence refusal
+    refused = ExtractiveGenerator().generate("What is the uptime RPO for the Enterprise plan?", sources)
+    assert refused.insufficient_evidence and refused.details["unsupported_entities"] == ["rpo"]

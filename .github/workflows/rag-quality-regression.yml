@@ -1,0 +1,133 @@
+name: rag-quality-regression
+
+# Quality gate: re-evaluates the RAG pipeline on the versioned dataset and compares the result with the
+# approved baseline committed in data/baselines/approved_baseline.json.
+#
+# Default (pull requests): offline evaluator + extractive generator -> deterministic, no paid API calls.
+# workflow_dispatch can run the real RAGAS evaluation when the OPENAI_API_KEY secret is configured;
+# a RAGAS run is only comparable with a RAGAS baseline (otherwise the gate reports INCONCLUSIVE).
+#
+# Outcome mapping (scripts/run_regression.py exit codes):
+#   0 PASS / IMPROVED / WARNING  -> success
+#   1 FAILED (critical regression) -> job fails
+#   2 INCONCLUSIVE (strict mode only) -> job fails
+#   3 evaluation could not run (infrastructure / API error, NOT a quality result) -> job fails, labelled
+#   4 WARNING (only with fail_on_warning) -> job fails
+# A skipped real-LLM run (no API key) is reported as "skipped", never as a pass.
+
+on:
+  pull_request:
+    paths:
+      - "app/rag/**"
+      - "app/vectorstore/**"
+      - "app/evaluation/**"
+      - "app/regression/**"
+      - "app/config.py"
+      - "config/**"
+      - "data/documents/**"
+      - "data/evaluation/**"
+      - "data/baselines/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - ".github/workflows/rag-quality-regression.yml"
+  workflow_dispatch:
+    inputs:
+      evaluator:
+        description: "Evaluator (offline is deterministic and free; ragas calls OpenAI)"
+        type: choice
+        options: [offline, ragas]
+        default: offline
+      fail_on_inconclusive:
+        description: "Fail the job when the comparison is inconclusive"
+        type: boolean
+        default: false
+      fail_on_warning:
+        description: "Fail the job on WARNING"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rag-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EVALUATOR: ${{ inputs.evaluator || 'offline' }}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""
+      LOG_LEVEL: WARNING
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check real-LLM prerequisites
+        id: prereq
+        env:
+          HAS_KEY: ${{ secrets.OPENAI_API_KEY != '' }}
+        run: |
+          if [ "$EVALUATOR" != "offline" ] && [ "$HAS_KEY" != "true" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "## RAG quality gate: SKIPPED" >> "$GITHUB_STEP_SUMMARY"
+            echo "The \`$EVALUATOR\` evaluator needs the OPENAI_API_KEY secret, which is not configured. No evaluation was run; this is not a pass." >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=RAG quality gate skipped::$EVALUATOR evaluation requires the OPENAI_API_KEY secret"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Index documents
+        if: steps.prereq.outputs.skip != 'true'
+        run: python scripts/ingest.py
+
+      - name: Run quality regression
+        id: gate
+        if: steps.prereq.outputs.skip != 'true'
+        env:
+          OPENAI_API_KEY: ${{ env.EVALUATOR != 'offline' && secrets.OPENAI_API_KEY || '' }}
+          GIT_COMMIT: ${{ github.sha }}
+        run: |
+          set +e
+          args="--evaluator $EVALUATOR --output regression-report.json"
+          if [ "${{ inputs.fail_on_inconclusive }}" = "true" ]; then args="$args --fail-on-inconclusive"; fi
+          if [ "${{ inputs.fail_on_warning }}" = "true" ]; then args="$args --fail-on-warning"; fi
+          python scripts/run_regression.py $args
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Upload evaluation and regression artifacts
+        if: always() && steps.prereq.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rag-quality-${{ github.run_id }}
+          path: |
+            regression-report.json
+            data/results/
+            data/regression_reports/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Apply gate outcome
+        if: steps.prereq.outputs.skip != 'true'
+        run: |
+          code="${{ steps.gate.outputs.exit_code }}"
+          status=$(python -c "import json;print(json.load(open('regression-report.json'))['status'])" 2>/dev/null || echo UNKNOWN)
+          case "$code" in
+            0) echo "::notice title=RAG quality gate::$status" ;;
+            1) echo "::error title=RAG quality gate FAILED::Critical quality regression against the approved baseline. See the job summary and artifacts."; exit 1 ;;
+            2) echo "::error title=RAG quality gate INCONCLUSIVE::The comparison could not be made reliably (strict mode)."; exit 1 ;;
+            3) echo "::error title=Evaluation did not run::The evaluation failed to execute (infrastructure/API error). This is not a quality score."; exit 1 ;;
+            4) echo "::error title=RAG quality gate WARNING::Warnings are configured to fail this run."; exit 1 ;;
+            *) echo "::error title=RAG quality gate::Unexpected exit code $code"; exit 1 ;;
+          esac

@@ -42,7 +42,8 @@ COPY --chown=rag:rag config ./config
 COPY --chown=rag:rag .streamlit ./.streamlit
 COPY --chown=rag:rag data/documents ./data/documents
 COPY --chown=rag:rag data/evaluation ./data/evaluation
-COPY --chown=rag:rag data/baselines/approved_baseline.json ./data/baselines/approved_baseline.json
+# the approved baseline (if a maintainer has committed one) ships with the image
+COPY --chown=rag:rag data/baselines ./data/baselines
 COPY --chown=rag:rag pyproject.toml ./
 COPY --chown=rag:rag --chmod=0755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 

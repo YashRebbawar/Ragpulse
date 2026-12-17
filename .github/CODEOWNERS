@@ -1,0 +1,6 @@
+# Changes to the approved quality baseline, thresholds and evaluation dataset need maintainer review.
+# Replace the owner below with your maintainers or team (e.g. @org/rag-maintainers).
+/data/baselines/            @yashrebbawar
+/config/quality_thresholds.json @yashrebbawar
+/data/evaluation/           @yashrebbawar
+/.github/workflows/         @yashrebbawar

@@ -1,0 +1,87 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install linters
+        run: pip install "ruff>=0.17,<0.18"
+      - name: Lint
+        run: ruff check app scripts tests
+      - name: Format check
+        run: ruff format --check app scripts tests
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    env:
+      # Unit tests are fully offline: no API keys, no external services.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -e ".[dev]"
+      - name: Import validation
+        run: |
+          python -m compileall -q app scripts
+          python - <<'PY'
+          import importlib, pkgutil
+          import app
+          skipped = ("app.dashboard.pages", "app.dashboard.app", "app.database.migrations")
+          names = [m.name for m in pkgutil.walk_packages(app.__path__, "app.") if not m.name.startswith(skipped)]
+          for name in names:
+              importlib.import_module(name)
+          print(f"imported {len(names)} modules")
+          PY
+      - name: Unit, regression and dashboard tests with coverage
+        run: |
+          pytest --cov=app --cov-report=term-missing --cov-report=xml --cov-fail-under=80 \
+                 --junitxml=pytest-results.xml
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.python-version }}
+          path: |
+            pytest-results.xml
+            coverage.xml
+          if-no-files-found: ignore
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose files
+        run: |
+          docker compose config -q
+          POSTGRES_PASSWORD=ci ADMIN_API_TOKEN=ci QDRANT_API_KEY=ci \
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q
+      - name: Build image
+        run: docker build -t rag-mcp-observability:ci .

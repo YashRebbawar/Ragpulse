@@ -1,0 +1,19 @@
+{
+  "metrics": {
+    "faithfulness": {"max_degradation": 0.03, "mode": "absolute", "critical": true, "weight": 0.25},
+    "answer_relevancy": {"max_degradation": 0.03, "mode": "absolute", "critical": true, "weight": 0.20},
+    "context_precision": {"max_degradation": 0.05, "mode": "absolute", "critical": true, "weight": 0.20},
+    "context_recall": {"max_degradation": 0.05, "mode": "absolute", "critical": true, "weight": 0.20},
+    "answer_correctness": {"max_degradation": 0.05, "mode": "absolute", "critical": true, "weight": 0.15},
+    "retrieval_latency_ms": {"max_degradation": 0.20, "mode": "relative", "critical": false, "noise_floor": 5.0},
+    "generation_latency_ms": {"max_degradation": 0.25, "mode": "relative", "critical": false, "noise_floor": 5.0},
+    "total_tokens": {"max_degradation": 0.30, "mode": "relative", "critical": false, "noise_floor": 10.0}
+  },
+  "warning_ratio": 0.6,
+  "improvement_margin": 0.01,
+  "min_samples": 10,
+  "max_missing_ratio": 0.2,
+  "confidence_level": 0.95,
+  "bootstrap_iterations": 2000,
+  "require_significance": true
+}

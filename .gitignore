@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Secrets / local configuration
+.env
+.env.*
+!.env.example
+
+# Runtime data (generated locally; never committed)
+data/ragpulse.db*
+data/qdrant_local/
+data/uploads/
+data/results/
+data/regression_reports/
+data/experiments/
+data/baselines/history/
+# data/baselines/approved_baseline.json IS committed: it is the reviewed CI baseline.
+# data/benchmarks/ IS committed: real, reproducible benchmark outputs.
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

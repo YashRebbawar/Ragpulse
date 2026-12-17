@@ -1,0 +1,448 @@
+{
+  "name": "helios-kb-eval",
+  "version": "1.0.0",
+  "description": "Question/answer/context samples over the bundled Helios Analytics knowledge base (fictional company).",
+  "samples": [
+    {
+      "id": "q001",
+      "category": "factual",
+      "question": "What is the minimum password length required by the security policy?",
+      "reference": "Passwords must be at least 14 characters long.",
+      "reference_contexts": [
+        "Passwords must be at least 14 characters long."
+      ],
+      "source_documents": [
+        "security_policy.md"
+      ]
+    },
+    {
+      "id": "q002",
+      "category": "factual",
+      "question": "How long does a production access grant last before it expires?",
+      "reference": "A production access grant expires automatically after 8 hours.",
+      "reference_contexts": [
+        "A production access grant expires automatically after 8 hours."
+      ],
+      "source_documents": [
+        "security_policy.md"
+      ]
+    },
+    {
+      "id": "q003",
+      "category": "factual",
+      "question": "Within how many days must critical vulnerabilities be remediated?",
+      "reference": "Critical vulnerabilities must be remediated within 7 days of discovery.",
+      "reference_contexts": [
+        "Critical vulnerabilities must be remediated within 7 days of discovery."
+      ],
+      "source_documents": [
+        "security_policy.md"
+      ]
+    },
+    {
+      "id": "q004",
+      "category": "factual",
+      "question": "How much does the Growth plan cost per month?",
+      "reference": "The Growth plan costs 299 US dollars per month.",
+      "reference_contexts": [
+        "The Growth plan costs 299 US dollars per month and includes 25 users, 500 GB of storage, single sign-on (SSO) and email support with a response time of one business day."
+      ],
+      "source_documents": [
+        "product_pricing_and_sla.md"
+      ]
+    },
+    {
+      "id": "q005",
+      "category": "factual",
+      "question": "What monthly uptime does the Enterprise plan guarantee?",
+      "reference": "The Enterprise plan guarantees 99.95 percent monthly uptime.",
+      "reference_contexts": [
+        "The Enterprise plan guarantees 99.95 percent monthly uptime."
+      ],
+      "source_documents": [
+        "product_pricing_and_sla.md"
+      ]
+    },
+    {
+      "id": "q006",
+      "category": "factual",
+      "question": "How many requests per minute can a Growth API key send?",
+      "reference": "Growth keys may send 600 requests per minute.",
+      "reference_contexts": [
+        "Growth keys may send 600 requests per minute."
+      ],
+      "source_documents": [
+        "api_reference.md"
+      ]
+    },
+    {
+      "id": "q007",
+      "category": "factual",
+      "question": "Which HTTP header carries the Helios API key?",
+      "reference": "The API key is passed in the X-Helios-Key header.",
+      "reference_contexts": [
+        "The Helios API uses API keys passed in the X-Helios-Key header."
+      ],
+      "source_documents": [
+        "api_reference.md"
+      ]
+    },
+    {
+      "id": "q008",
+      "category": "factual",
+      "question": "How many days of paid vacation do full-time employees receive per year?",
+      "reference": "Full-time employees receive 25 days of paid vacation per calendar year in addition to public holidays.",
+      "reference_contexts": [
+        "Full-time employees receive 25 days of paid vacation per calendar year in addition to public holidays."
+      ],
+      "source_documents": [
+        "employee_handbook.txt"
+      ]
+    },
+    {
+      "id": "q009",
+      "category": "factual",
+      "question": "What is the annual learning budget per employee?",
+      "reference": "Every employee has an annual learning budget of 2,000 US dollars for courses, books and conferences.",
+      "reference_contexts": [
+        "Every employee has an annual learning budget of 2,000 US dollars for courses, books and conferences."
+      ],
+      "source_documents": [
+        "employee_handbook.txt"
+      ]
+    },
+    {
+      "id": "q010",
+      "category": "factual",
+      "question": "Which query engine does the Helios platform use for interactive analytics?",
+      "reference": "The query engine is based on Trino and serves interactive analytics queries.",
+      "reference_contexts": [
+        "The query engine is based on Trino and serves interactive analytics queries."
+      ],
+      "source_documents": [
+        "platform_architecture.docx"
+      ]
+    },
+    {
+      "id": "q011",
+      "category": "factual",
+      "question": "When does the go-live review take place during customer onboarding?",
+      "reference": "The go-live review happens 30 days after kickoff.",
+      "reference_contexts": [
+        "Step 4. Go-live review. The go-live review happens 30 days after kickoff."
+      ],
+      "source_documents": [
+        "customer_onboarding_guide.pdf"
+      ]
+    },
+    {
+      "id": "q012",
+      "category": "factual",
+      "question": "Which data warehouse vendor is approved?",
+      "reference": "Snowflake is the approved data warehouse vendor.",
+      "reference_contexts": [
+        "Snowflake is the approved data warehouse vendor."
+      ],
+      "source_documents": [
+        "vendor_notes.md"
+      ]
+    },
+    {
+      "id": "q013",
+      "category": "contextual",
+      "question": "What should I do if I exceed the API rate limit?",
+      "reference": "When the limit is exceeded the API returns HTTP status 429 with a Retry-After header indicating how many seconds to wait before retrying.",
+      "reference_contexts": [
+        "When the limit is exceeded the API returns HTTP status 429 with a Retry-After header indicating how many seconds to wait."
+      ],
+      "source_documents": [
+        "api_reference.md"
+      ]
+    },
+    {
+      "id": "q014",
+      "category": "contextual",
+      "question": "Can I use SMS codes as my second authentication factor?",
+      "reference": "No. SMS-based one-time codes are not an approved second factor; multi-factor authentication is required and engineers with production access must use FIDO2 hardware security keys.",
+      "reference_contexts": [
+        "SMS-based one-time codes are not an approved second factor.",
+        "All employees must use multi-factor authentication (MFA) for every internal application."
+      ],
+      "source_documents": [
+        "security_policy.md"
+      ]
+    },
+    {
+      "id": "q015",
+      "category": "contextual",
+      "question": "As a secondary caregiver, how much parental leave am I entitled to?",
+      "reference": "Secondary caregivers receive 8 weeks of fully paid parental leave.",
+      "reference_contexts": [
+        "Secondary caregivers receive 8 weeks of fully paid parental leave."
+      ],
+      "source_documents": [
+        "employee_handbook.txt"
+      ]
+    },
+    {
+      "id": "q016",
+      "category": "contextual",
+      "question": "I bought a conference ticket for 700 dollars. Do I need approval?",
+      "reference": "Yes. Learning budget requests above 500 US dollars require manager approval.",
+      "reference_contexts": [
+        "Requests above 500 US dollars require manager approval."
+      ],
+      "source_documents": [
+        "employee_handbook.txt"
+      ]
+    },
+    {
+      "id": "q017",
+      "category": "contextual",
+      "question": "How quickly must the incident commander be assigned for a complete platform outage?",
+      "reference": "A complete outage is a SEV1 incident, which requires an incident commander within 5 minutes.",
+      "reference_contexts": [
+        "SEV1: complete outage of the Helios platform or confirmed data breach. SEV1 incidents require an incident commander within 5 minutes and status page updates every 30 minutes."
+      ],
+      "source_documents": [
+        "incident_response_runbook.md"
+      ]
+    },
+    {
+      "id": "q018",
+      "category": "contextual",
+      "question": "How do I fetch the next page of results from a list endpoint?",
+      "reference": "Pass the next_cursor value from the response as the cursor query parameter to fetch the next page.",
+      "reference_contexts": [
+        "Responses contain a next_cursor field; pass it as the cursor query parameter to fetch the next page."
+      ],
+      "source_documents": [
+        "api_reference.md"
+      ]
+    },
+    {
+      "id": "q019",
+      "category": "multi_chunk",
+      "question": "What are the remediation deadlines for critical, high and medium severity vulnerabilities?",
+      "reference": "Critical vulnerabilities must be remediated within 7 days, high severity within 30 days and medium severity within 90 days.",
+      "reference_contexts": [
+        "Critical vulnerabilities must be remediated within 7 days of discovery.",
+        "High severity vulnerabilities must be remediated within 30 days.",
+        "Medium severity vulnerabilities must be remediated within 90 days."
+      ],
+      "source_documents": [
+        "security_policy.md"
+      ]
+    },
+    {
+      "id": "q020",
+      "category": "multi_chunk",
+      "question": "What are the steps of the incident response process?",
+      "reference": "Acknowledge the page within 5 minutes, open an incident Slack channel, assign the incident commander, communications lead and operations lead, mitigate customer impact first, and declare resolution after metrics are stable for 30 minutes.",
+      "reference_contexts": [
+        "Acknowledge the page in PagerDuty within 5 minutes.",
+        "Open an incident channel in Slack named after the incident ID",
+        "Assign the incident commander, communications lead and operations lead.",
+        "Mitigate customer impact first; root cause analysis comes later.",
+        "Declare the incident resolved once metrics have been stable for 30 minutes."
+      ],
+      "source_documents": [
+        "incident_response_runbook.md"
+      ]
+    },
+    {
+      "id": "q021",
+      "category": "multi_chunk",
+      "question": "What do the three subscription plans cost?",
+      "reference": "The Starter plan costs 49 US dollars per month, the Growth plan costs 299 US dollars per month and the Enterprise plan uses custom pricing.",
+      "reference_contexts": [
+        "The Starter plan costs 49 US dollars per month",
+        "The Growth plan costs 299 US dollars per month",
+        "The Enterprise plan uses custom pricing"
+      ],
+      "source_documents": [
+        "product_pricing_and_sla.md"
+      ]
+    },
+    {
+      "id": "q022",
+      "category": "multi_chunk",
+      "question": "What are the API rate limits for each plan?",
+      "reference": "Starter keys may send 60 requests per minute, Growth keys 600 requests per minute and Enterprise keys 6000 requests per minute.",
+      "reference_contexts": [
+        "Starter keys may send 60 requests per minute.",
+        "Growth keys may send 600 requests per minute.",
+        "Enterprise keys may send 6000 requests per minute."
+      ],
+      "source_documents": [
+        "api_reference.md"
+      ]
+    },
+    {
+      "id": "q023",
+      "category": "multi_chunk",
+      "question": "Describe the main technologies of the Helios data platform pipeline.",
+      "reference": "Data lands in Amazon S3, the ingestion service is written in Go, transformations run on Apache Spark orchestrated by Apache Airflow, and the query engine is based on Trino.",
+      "reference_contexts": [
+        "The Helios platform ingests customer data through connectors into a staging area in Amazon S3.",
+        "The ingestion service is written in Go and processes about 2 billion events per day.",
+        "Transformations run on Apache Spark clusters orchestrated by Apache Airflow.",
+        "The query engine is based on Trino and serves interactive analytics queries."
+      ],
+      "source_documents": [
+        "platform_architecture.docx"
+      ]
+    },
+    {
+      "id": "q024",
+      "category": "multi_chunk",
+      "question": "What happens in the first two steps of customer onboarding?",
+      "reference": "First a workspace administrator creates the workspace and invites users; then the customer connects a data source such as Snowflake, PostgreSQL or Amazon S3 using read-only credentials.",
+      "reference_contexts": [
+        "Step 1. Workspace setup. A workspace administrator creates the workspace and invites users.",
+        "Step 2. Data connection. Customers connect a data source such as Snowflake, PostgreSQL or Amazon S3.",
+        "Data connections use read-only credentials."
+      ],
+      "source_documents": [
+        "customer_onboarding_guide.pdf"
+      ]
+    },
+    {
+      "id": "q025",
+      "category": "multi_document",
+      "question": "How are query results cached in the API and in the platform architecture?",
+      "reference": "Query results are cached for 24 hours; the platform caches them in Redis for 24 hours to reduce warehouse load.",
+      "reference_contexts": [
+        "Query results are cached for 24 hours.",
+        "Query results are cached in Redis for 24 hours to reduce warehouse load."
+      ],
+      "source_documents": [
+        "api_reference.md",
+        "platform_architecture.docx"
+      ]
+    },
+    {
+      "id": "q026",
+      "category": "multi_document",
+      "question": "Which vendor handles paging, and how quickly must a page be acknowledged?",
+      "reference": "PagerDuty is the approved paging vendor, and pages must be acknowledged in PagerDuty within 5 minutes.",
+      "reference_contexts": [
+        "PagerDuty is the approved paging vendor.",
+        "Acknowledge the page in PagerDuty within 5 minutes."
+      ],
+      "source_documents": [
+        "vendor_notes.md",
+        "incident_response_runbook.md"
+      ]
+    },
+    {
+      "id": "q027",
+      "category": "multi_document",
+      "question": "What support does an Enterprise customer get, and who is assigned during onboarding?",
+      "reference": "Enterprise customers get 24/7 phone support and a named technical account manager, who is assigned during the onboarding kickoff call.",
+      "reference_contexts": [
+        "The Enterprise plan uses custom pricing and includes unlimited users, dedicated infrastructure, a named technical account manager and 24/7 phone support.",
+        "Enterprise customers are assigned a named technical account manager during the kickoff call."
+      ],
+      "source_documents": [
+        "product_pricing_and_sla.md",
+        "customer_onboarding_guide.pdf"
+      ]
+    },
+    {
+      "id": "q028",
+      "category": "multi_document",
+      "question": "How must Restricted data be encrypted, and what happens with customer data after cancellation?",
+      "reference": "Restricted data must be encrypted at rest with AES-256 and in transit with TLS 1.3; customer data is retained for 30 days after cancellation and then permanently deleted.",
+      "reference_contexts": [
+        "Restricted data must be encrypted at rest with AES-256 and in transit with TLS 1.3.",
+        "Customer data is retained for 30 days after subscription cancellation and then permanently deleted."
+      ],
+      "source_documents": [
+        "security_policy.md",
+        "product_pricing_and_sla.md"
+      ]
+    },
+    {
+      "id": "q029",
+      "category": "ambiguous",
+      "question": "How long is the retention period?",
+      "reference": "Customer data is retained for 30 days after subscription cancellation and backups are retained for 35 days.",
+      "reference_contexts": [
+        "Customer data is retained for 30 days after subscription cancellation and then permanently deleted.",
+        "Backups are retained for 35 days."
+      ],
+      "source_documents": [
+        "product_pricing_and_sla.md"
+      ]
+    },
+    {
+      "id": "q030",
+      "category": "ambiguous",
+      "question": "What is the limit?",
+      "reference": "Rate limits depend on the plan: Starter keys may send 60 requests per minute, Growth keys 600 and Enterprise keys 6000.",
+      "reference_contexts": [
+        "Starter keys may send 60 requests per minute.",
+        "Growth keys may send 600 requests per minute.",
+        "Enterprise keys may send 6000 requests per minute."
+      ],
+      "source_documents": [
+        "api_reference.md"
+      ]
+    },
+    {
+      "id": "q031",
+      "category": "ambiguous",
+      "question": "How often are reviews done?",
+      "reference": "Access reviews are performed quarterly and vendor security reviews are renewed every 12 months.",
+      "reference_contexts": [
+        "Access reviews are performed quarterly.",
+        "Vendor security reviews are renewed every 12 months."
+      ],
+      "source_documents": [
+        "security_policy.md",
+        "vendor_notes.md"
+      ]
+    },
+    {
+      "id": "q032",
+      "category": "unanswerable",
+      "question": "What is the name of the Helios Analytics CEO?",
+      "reference": "I could not find sufficient supporting information in the indexed documents.",
+      "reference_contexts": [],
+      "source_documents": []
+    },
+    {
+      "id": "q033",
+      "category": "unanswerable",
+      "question": "What is the company's stock ticker symbol?",
+      "reference": "I could not find sufficient supporting information in the indexed documents.",
+      "reference_contexts": [],
+      "source_documents": []
+    },
+    {
+      "id": "q034",
+      "category": "unanswerable",
+      "question": "How many employees work in the Berlin office?",
+      "reference": "I could not find sufficient supporting information in the indexed documents.",
+      "reference_contexts": [],
+      "source_documents": []
+    },
+    {
+      "id": "q035",
+      "category": "unanswerable",
+      "question": "What is the price of the Helios mobile app in the Apple App Store?",
+      "reference": "I could not find sufficient supporting information in the indexed documents.",
+      "reference_contexts": [],
+      "source_documents": []
+    },
+    {
+      "id": "q036",
+      "category": "unanswerable",
+      "question": "Which programming language is used for the Helios iOS client?",
+      "reference": "I could not find sufficient supporting information in the indexed documents.",
+      "reference_contexts": [],
+      "source_documents": []
+    }
+  ]
+}

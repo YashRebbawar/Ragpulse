@@ -1,0 +1,54 @@
+# Production-oriented overrides (single host). Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Required in the environment or .env: POSTGRES_PASSWORD, ADMIN_API_TOKEN, QDRANT_API_KEY.
+x-prod-app: &prod-app
+  restart: always
+  # production reads documents and the baseline from the image/volume, not the working tree
+  volumes: !override
+    - rag-data:/var/lib/rag
+  deploy:
+    resources:
+      limits:
+        cpus: "2"
+        memory: 2g
+  logging:
+    driver: json-file
+    options:
+      max-size: "20m"
+      max-file: "5"
+
+x-prod-env: &prod-env
+  ENVIRONMENT: production
+  LOG_LEVEL: INFO
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-rag}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-rag}
+  QDRANT_URL: http://qdrant:6333
+  QDRANT_API_KEY: ${QDRANT_API_KEY:?set QDRANT_API_KEY}
+  ADMIN_API_TOKEN: ${ADMIN_API_TOKEN:?set ADMIN_API_TOKEN}
+
+services:
+  api:
+    <<: *prod-app
+    environment:
+      <<: *prod-env
+      OTEL_SERVICE_NAME: rag-api
+      API_WORKERS: ${API_WORKERS:-2}
+  mcp:
+    <<: *prod-app
+    environment:
+      <<: *prod-env
+      OTEL_SERVICE_NAME: rag-mcp
+  dashboard:
+    <<: *prod-app
+    environment:
+      <<: *prod-env
+      OTEL_SERVICE_NAME: rag-dashboard
+  qdrant:
+    restart: always
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?set QDRANT_API_KEY}
+    ports: !reset []
+  postgres:
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    ports: !reset []

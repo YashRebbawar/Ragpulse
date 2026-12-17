@@ -1,0 +1,122 @@
+# Development / single-host stack:   docker compose up --build
+# With the OpenTelemetry collector:  docker compose --profile observability up --build
+# Production-oriented overrides:     docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+name: rag-mcp-observability
+
+x-app: &app
+  build:
+    context: .
+    args:
+      APP_VERSION: "1.0.0"
+  image: rag-mcp-observability:1.0.0
+  env_file:
+    - path: .env
+      required: false
+  environment: &app-env
+    ENVIRONMENT: ${ENVIRONMENT:-development}
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-rag}:${POSTGRES_PASSWORD:-rag-dev-password}@postgres:5432/${POSTGRES_DB:-rag}
+    QDRANT_URL: http://qdrant:6333
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    OTEL_SERVICE_NAME: rag-mcp-observability
+  volumes:
+    - rag-data:/var/lib/rag
+    # dev: documents are read from the working tree; baseline approvals update the tracked file for review
+    - ./data/documents:/app/data/documents:ro
+    - ./data/baselines:/app/data/baselines
+  depends_on:
+    postgres:
+      condition: service_healthy
+    qdrant:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *app
+    command: ["api"]
+    environment:
+      <<: *app-env
+      OTEL_SERVICE_NAME: rag-api
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+  mcp:
+    <<: *app
+    command: ["mcp"]
+    environment:
+      <<: *app-env
+      OTEL_SERVICE_NAME: rag-mcp
+    ports:
+      - "${MCP_PORT:-8765}:8765"
+    healthcheck:
+      test: ["CMD", "python", "/app/scripts/healthcheck.py", "http://127.0.0.1:8765/mcp"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      api:
+        condition: service_healthy
+
+  dashboard:
+    <<: *app
+    command: ["dashboard"]
+    environment:
+      <<: *app-env
+      OTEL_SERVICE_NAME: rag-dashboard
+    ports:
+      - "${DASHBOARD_PORT:-8501}:8501"
+    healthcheck:
+      test: ["CMD", "python", "/app/scripts/healthcheck.py", "http://127.0.0.1:8501/_stcore/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      api:
+        condition: service_healthy
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.1
+    restart: unless-stopped
+    volumes:
+      - qdrant-data:/qdrant/storage
+    ports:
+      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rag-dev-password}
+      POSTGRES_DB: ${POSTGRES_DB:-rag}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.140.0
+    profiles: ["observability"]
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./docker/otel-collector-config.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "127.0.0.1:4318:4318"
+
+volumes:
+  rag-data:
+  qdrant-data:
+  postgres-data:

@@ -1,0 +1,79 @@
+name: approve-baseline
+
+# Explicit, protected baseline approval. Never triggered automatically.
+#
+# Runs under the `baseline-approval` GitHub Environment: configure it with required reviewers
+# (Settings -> Environments) so a maintainer must approve the job before it runs, and store the
+# ADMIN_API_TOKEN (and, for RAGAS baselines, OPENAI_API_KEY) as environment secrets.
+#
+# The job evaluates the selected ref, approves that run as the new baseline and uploads the
+# resulting approved_baseline.json as an artifact. It does not push: commit the file through a pull
+# request (data/baselines/ is protected by CODEOWNERS) so the change is reviewed like code.
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Why this run should become the baseline (min. 10 characters)"
+        required: true
+        type: string
+      evaluator:
+        type: choice
+        options: [offline, ragas]
+        default: offline
+      allow_regressed:
+        description: "Approve even if the run FAILED the current gate (documented trade-off)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    environment: baseline-approval
+    timeout-minutes: 30
+    env:
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""
+      LOG_LEVEL: WARNING
+      ADMIN_API_TOKEN: ${{ secrets.ADMIN_API_TOKEN }}
+      BASELINE_APPROVAL_TOKEN: ${{ secrets.ADMIN_API_TOKEN }}
+      OPENAI_API_KEY: ${{ inputs.evaluator == 'ragas' && secrets.OPENAI_API_KEY || '' }}
+      GIT_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Require the approval token
+        run: |
+          if [ -z "$ADMIN_API_TOKEN" ]; then
+            echo "::error::ADMIN_API_TOKEN is not configured on the baseline-approval environment"; exit 1
+          fi
+      - run: python scripts/ingest.py
+      - name: Evaluate and gate against the current baseline
+        id: gate
+        run: |
+          set +e
+          python scripts/run_regression.py --evaluator "${{ inputs.evaluator }}" --output gate.json
+          code=$?
+          if [ "$code" = "3" ]; then echo "::error::Evaluation did not run"; exit 1; fi
+          echo "run_id=$(python -c "import json;print(json.load(open('gate.json'))['run_id'])")" >> "$GITHUB_OUTPUT"
+      - name: Approve
+        env:
+          REASON: ${{ inputs.reason }}
+        run: |
+          extra=""
+          if [ "${{ inputs.allow_regressed }}" = "true" ]; then extra="--allow-regressed"; fi
+          python scripts/approve_baseline.py --run-id "${{ steps.gate.outputs.run_id }}" \
+            --reason "$REASON" --approved-by "${{ github.actor }}" $extra
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-baseline-${{ github.run_id }}
+          path: |
+            data/baselines/approved_baseline.json
+            gate.json
+            data/regression_reports/

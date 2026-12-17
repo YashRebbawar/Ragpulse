@@ -1,0 +1,25 @@
+# Minimal collector: receives OTLP/HTTP from the platform and prints spans (debug exporter).
+# Add exporters (Tempo, Jaeger, Honeycomb, Datadog, ...) under `exporters` and the traces pipeline.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch: {}
+  attributes/redact:
+    actions:
+      - key: http.request.header.authorization
+        action: delete
+
+exporters:
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [attributes/redact, batch]
+      exporters: [debug]

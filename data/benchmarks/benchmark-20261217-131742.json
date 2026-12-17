@@ -1,0 +1,212 @@
+[
+  {
+    "variant": "default",
+    "overrides": {},
+    "experiment_id": "EXP-09e33cdf8063",
+    "run_id": "RAG-20261217-131733-aa4a",
+    "status": "completed",
+    "error": null,
+    "wall_seconds": 1.27,
+    "metrics": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.681503,
+      "context_precision": 0.909319,
+      "context_recall": 0.987097,
+      "answer_correctness": 0.581242,
+      "retrieval_latency_ms": 20.65375,
+      "generation_latency_ms": 0.842778,
+      "total_tokens": 0.0
+    }
+  },
+  {
+    "variant": "chunk-300",
+    "overrides": {
+      "chunk_size": 300,
+      "chunk_overlap": 60
+    },
+    "experiment_id": "EXP-04c102ff86b8",
+    "run_id": "RAG-20261217-131734-5382",
+    "status": "completed",
+    "error": null,
+    "wall_seconds": 0.68,
+    "metrics": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.667935,
+      "context_precision": 0.91828,
+      "context_recall": 0.97043,
+      "answer_correctness": 0.586535,
+      "retrieval_latency_ms": 10.673611,
+      "generation_latency_ms": 0.369806,
+      "total_tokens": 0.0
+    }
+  },
+  {
+    "variant": "chunk-1000",
+    "overrides": {
+      "chunk_size": 1000,
+      "chunk_overlap": 200
+    },
+    "experiment_id": "EXP-ebe71c358963",
+    "run_id": "RAG-20261217-131735-f85b",
+    "status": "completed",
+    "error": null,
+    "wall_seconds": 0.97,
+    "metrics": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.682049,
+      "context_precision": 0.917384,
+      "context_recall": 1.0,
+      "answer_correctness": 0.567915,
+      "retrieval_latency_ms": 16.675056,
+      "generation_latency_ms": 1.073583,
+      "total_tokens": 0.0
+    }
+  },
+  {
+    "variant": "overlap-0",
+    "overrides": {
+      "chunk_overlap": 0
+    },
+    "experiment_id": "EXP-2ceedfea40b7",
+    "run_id": "RAG-20261217-131736-1c3e",
+    "status": "completed",
+    "error": null,
+    "wall_seconds": 1.12,
+    "metrics": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.681501,
+      "context_precision": 0.901971,
+      "context_recall": 1.0,
+      "answer_correctness": 0.584463,
+      "retrieval_latency_ms": 20.962083,
+      "generation_latency_ms": 0.886806,
+      "total_tokens": 0.0
+    }
+  },
+  {
+    "variant": "top-k-3",
+    "overrides": {
+      "top_k": 3
+    },
+    "experiment_id": "EXP-a7dedf92ec3c",
+    "run_id": "RAG-20261217-131737-1781",
+    "status": "completed",
+    "error": null,
+    "wall_seconds": 0.55,
+    "metrics": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.666423,
+      "context_precision": 0.930108,
+      "context_recall": 0.970968,
+      "answer_correctness": 0.568886,
+      "retrieval_latency_ms": 9.105639,
+      "generation_latency_ms": 0.492694,
+      "total_tokens": 0.0
+    }
+  },
+  {
+    "variant": "top-k-8",
+    "overrides": {
+      "top_k": 8
+    },
+    "experiment_id": "EXP-28e1c3f096fc",
+    "run_id": "RAG-20261217-131737-57c2",
+    "status": "completed",
+    "error": null,
+    "wall_seconds": 1.37,
+    "metrics": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.681503,
+      "context_precision": 0.896056,
+      "context_recall": 1.0,
+      "answer_correctness": 0.581242,
+      "retrieval_latency_ms": 30.678806,
+      "generation_latency_ms": 1.146111,
+      "total_tokens": 0.0
+    }
+  },
+  {
+    "variant": "dense-only",
+    "overrides": {
+      "retrieval_strategy": "dense"
+    },
+    "experiment_id": "EXP-25de9286d2b8",
+    "run_id": "RAG-20261217-131739-c96a",
+    "status": "completed",
+    "error": null,
+    "wall_seconds": 1.01,
+    "metrics": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.664668,
+      "context_precision": 0.893952,
+      "context_recall": 0.987097,
+      "answer_correctness": 0.571578,
+      "retrieval_latency_ms": 21.147333,
+      "generation_latency_ms": 0.895639,
+      "total_tokens": 0.0
+    }
+  },
+  {
+    "variant": "sparse-only",
+    "overrides": {
+      "retrieval_strategy": "sparse"
+    },
+    "experiment_id": "EXP-75e5166df9f3",
+    "run_id": "RAG-20261217-131740-ba04",
+    "status": "completed",
+    "error": null,
+    "wall_seconds": 0.51,
+    "metrics": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.683002,
+      "context_precision": 0.928988,
+      "context_recall": 0.987097,
+      "answer_correctness": 0.577666,
+      "retrieval_latency_ms": 7.4905,
+      "generation_latency_ms": 0.746722,
+      "total_tokens": 0.0
+    }
+  },
+  {
+    "variant": "no-reranker",
+    "overrides": {
+      "reranker": "none"
+    },
+    "experiment_id": "EXP-60cde236de7e",
+    "run_id": "RAG-20261217-131740-8de5",
+    "status": "completed",
+    "error": null,
+    "wall_seconds": 1.0,
+    "metrics": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.680214,
+      "context_precision": 0.901255,
+      "context_recall": 0.987097,
+      "answer_correctness": 0.58207,
+      "retrieval_latency_ms": 19.751583,
+      "generation_latency_ms": 0.80775,
+      "total_tokens": 0.0
+    }
+  },
+  {
+    "variant": "hashing-dim-128",
+    "overrides": {
+      "embedding_dimensions": 128
+    },
+    "experiment_id": "EXP-057dacab1b8d",
+    "run_id": "RAG-20261217-131741-e3d0",
+    "status": "completed",
+    "error": null,
+    "wall_seconds": 1.1,
+    "metrics": {
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.676398,
+      "context_precision": 0.913575,
+      "context_recall": 0.987097,
+      "answer_correctness": 0.582927,
+      "retrieval_latency_ms": 20.592444,
+      "generation_latency_ms": 0.791,
+      "total_tokens": 0.0
+    }
+  }
+]

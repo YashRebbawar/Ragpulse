@@ -4,6 +4,9 @@ This plan tracks milestones and their verified status. A box is ticked only afte
 the item was executed and checked in this repository (see `DEVELOPMENT_LOG.md`
 for evidence and `FINAL_REPORT.md` for the final verification run).
 
+Legend: `[x]` executed and verified here · `[~]` implemented and tested with
+fakes/mocks only, never run against the real external service · `[ ]` open.
+
 ## Environment findings (Phase 1)
 
 | Item | Finding | Decision |
@@ -34,17 +37,21 @@ for evidence and `FINAL_REPORT.md` for the final verification run).
 
 ### Phase 3 — RAG engine
 - [x] Chunking with overlap and page tracking
-- [x] Embedding providers (hashing, sentence-transformers, OpenAI)
+- [x] Hashing embedding provider (offline default)
+- [~] Sentence-transformers and OpenAI embedding providers (no model download / API key in the build sandbox)
 - [x] Dense, sparse and hybrid (RRF) retrieval, metadata filters, thresholds
-- [x] Rerankers (lexical, cross-encoder), dedup, relevance filtering
+- [x] Lexical reranker, dedup, relevance filtering
+- [~] Cross-encoder reranker (needs a Hugging Face model download)
 - [x] Prompt-injection-aware context assembly
-- [x] Generation (OpenAI, offline extractive) with citations and insufficient-evidence refusal
+- [x] Offline extractive generation with citations and insufficient-evidence refusal
+- [~] OpenAI generation provider (mocked client in tests; no API key here)
 
 ### Phase 4 — MCP server
 - [x] FastMCP server with 13 tools, Pydantic I/O, pagination, token-protected approval
 
 ### Phase 5 — Evaluation
-- [x] Common evaluator interface; RAGAS, DeepEval and offline-heuristic evaluators
+- [x] Common evaluator interface and offline-heuristic evaluator
+- [~] RAGAS (primary) and DeepEval (optional) adapters — exercised with fake scorers; real runs need an LLM key
 - [x] 36-sample evaluation dataset over the bundled knowledge base
 - [x] Persistence to DB + JSON/CSV results
 
@@ -57,7 +64,7 @@ for evidence and `FINAL_REPORT.md` for the final verification run).
 
 ### Phase 7 — Observability
 - [x] OpenTelemetry tracing (OTLP optional) + span persistence for the dashboard
-- [x] Langfuse integration (fail-safe)
+- [~] Langfuse integration (fail-safe; verified against an in-process fake, not a Langfuse server)
 
 ### Phase 8 — Dashboard
 - [x] Streamlit multipage dashboard (6 pages) on real stored data
@@ -70,11 +77,15 @@ for evidence and `FINAL_REPORT.md` for the final verification run).
 - [x] Coverage report
 
 ### Phase 11 — Deployment
-- [x] Dockerfile, docker-compose (dev) + production override, OTel collector config
-- [x] GitHub Actions: tests, RAG quality regression, baseline approval
+- [x] Dockerfile, docker-compose (dev) — image built, all 5 services healthy, API/MCP/dashboard checked end to end
+- [x] Production override validated with `docker compose config` (not started)
+- [~] OTel collector profile (config written; profile not started here)
+- [x] GitHub Actions workflows written and validated with actionlint; quality gate simulated locally
+- [ ] Workflows executed on GitHub (first run happens on push/PR)
 
 ### Phase 12 — Final review
 - [x] FINAL_REPORT.md with verified results
+- [ ] First approved baseline — a maintainer action (see README §16 "Baseline management"); intentionally not done by the agent
 
 ## Resuming work
 
